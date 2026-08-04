@@ -1,0 +1,317 @@
+{
+  "schema_version": 2,
+  "suite": "interopbench",
+  "family": "cross_runtime",
+  "provenance": {
+    "captured_utc": "2026-07-29T19:04:01.775836+00:00",
+    "host": "runnervma9114",
+    "platform": "Linux-6.17.0-1020-azure-aarch64-with-glibc2.39",
+    "machine": "aarch64",
+    "processor": "aarch64",
+    "cpu_count": 4,
+    "python": "CPython 3.14.6",
+    "executable": "/home/runner/work/jaseci/jaseci/jac/zig-out/bin/jac"
+  },
+  "cells": {
+    "xop_svc_split": {
+      "scenario": "serial loopback sv-to-sv RPC floor vs in-process dispatch",
+      "source": "kernels/xop_svc_split",
+      "reference": "direct",
+      "size_set": "small",
+      "oracle": {
+        "variants": [
+          "direct",
+          "rpc"
+        ],
+        "canonical_digest": "charge:263997602",
+        "identical": true
+      },
+      "variants": {
+        "direct": {
+          "samples": 20,
+          "median_ns": 678413,
+          "min_ns": 654058,
+          "max_ns": 692419,
+          "stdev_ns": 12486,
+          "iqr_ns": 20431,
+          "canonical_digest": "charge:263997602",
+          "digest": "9a623206d4d296a5",
+          "metrics": {
+            "per_call_ns": 33920
+          },
+          "samples_ns": [
+            681995,
+            654058,
+            692419,
+            691291,
+            663458,
+            655730,
+            657570,
+            684242,
+            679242,
+            673402,
+            656521,
+            683361,
+            682833,
+            663608,
+            677584,
+            663330,
+            680834,
+            676730,
+            683938,
+            686658
+          ],
+          "metric_samples": {
+            "per_call_ns": [
+              34099,
+              32702,
+              34620,
+              34564,
+              33172,
+              32786,
+              32878,
+              34212,
+              33962,
+              33670,
+              32826,
+              34168,
+              34141,
+              33180,
+              33879,
+              33166,
+              34041,
+              33836,
+              34196,
+              34332
+            ]
+          },
+          "args": [
+            "200",
+            "20"
+          ],
+          "invocations": 20,
+          "command_adapter": "sv_microservice_driver",
+          "timing_source": "kernel_perf_counter_ns",
+          "rss_scope": "not_recorded"
+        },
+        "rpc": {
+          "samples": 20,
+          "median_ns": 35230355,
+          "min_ns": 33822550,
+          "max_ns": 37227105,
+          "stdev_ns": 1041520,
+          "iqr_ns": 1612902,
+          "canonical_digest": "charge:263997602",
+          "digest": "9a623206d4d296a5",
+          "metrics": {
+            "per_call_ns": 1761517
+          },
+          "samples_ns": [
+            35000174,
+            36350035,
+            35348725,
+            36024439,
+            35945157,
+            34405348,
+            33934934,
+            34636217,
+            36569252,
+            35947467,
+            36168720,
+            33872360,
+            33822550,
+            37227105,
+            34986490,
+            34482572,
+            34631273,
+            35648972,
+            37132331,
+            35111986
+          ],
+          "metric_samples": {
+            "per_call_ns": [
+              1750008,
+              1817501,
+              1767436,
+              1801221,
+              1797257,
+              1720267,
+              1696746,
+              1731810,
+              1828462,
+              1797373,
+              1808436,
+              1693618,
+              1691127,
+              1861355,
+              1749324,
+              1724128,
+              1731563,
+              1782448,
+              1856616,
+              1755599
+            ]
+          },
+          "args": [
+            "200",
+            "20"
+          ],
+          "invocations": 20,
+          "command_adapter": "sv_microservice_driver",
+          "timing_source": "kernel_perf_counter_ns",
+          "rss_scope": "not_recorded"
+        }
+      }
+    },
+    "xop_feed": {
+      "scenario": "serial scalar generated-client RPC floor vs direct provider dispatch (not a typed-feed or serialisation-scaling workload)",
+      "source": "kernels/xop_feed",
+      "reference": "direct",
+      "size_set": "small",
+      "oracle": {
+        "variants": [
+          "direct",
+          "client"
+        ],
+        "canonical_digest": "feed:263997602",
+        "identical": true
+      },
+      "variants": {
+        "direct": {
+          "samples": 20,
+          "median_ns": 677181,
+          "min_ns": 657281,
+          "max_ns": 695690,
+          "stdev_ns": 10393,
+          "iqr_ns": 15256,
+          "canonical_digest": "feed:263997602",
+          "digest": "bf16fa458ed094bf",
+          "metrics": {
+            "per_call_ns": 33859
+          },
+          "samples_ns": [
+            658202,
+            674746,
+            679298,
+            684410,
+            681874,
+            682965,
+            674469,
+            695690,
+            657698,
+            657281,
+            682542,
+            675139,
+            678228,
+            676959,
+            664669,
+            677381,
+            662279,
+            687049,
+            676981,
+            679330
+          ],
+          "metric_samples": {
+            "per_call_ns": [
+              32910,
+              33737,
+              33964,
+              34220,
+              34093,
+              34148,
+              33723,
+              34784,
+              32884,
+              32864,
+              34127,
+              33756,
+              33911,
+              33847,
+              33233,
+              33869,
+              33113,
+              34352,
+              33849,
+              33966
+            ]
+          },
+          "args": [
+            "200",
+            "20"
+          ],
+          "invocations": 20,
+          "command_adapter": "cl_sv_node_driver",
+          "timing_source": "kernel_perf_counter_ns",
+          "rss_scope": "not_recorded"
+        },
+        "client": {
+          "samples": 20,
+          "median_ns": 66766495,
+          "min_ns": 60991993,
+          "max_ns": 73429956,
+          "stdev_ns": 2731619,
+          "iqr_ns": 3202042,
+          "canonical_digest": "feed:263997602",
+          "digest": "bf16fa458ed094bf",
+          "metrics": {
+            "per_call_ns": 3338324
+          },
+          "samples_ns": [
+            67058512,
+            65253958,
+            67592014,
+            69692463,
+            67328339,
+            67891988,
+            63652088,
+            60991993,
+            68263946,
+            73429956,
+            66474478,
+            65944623,
+            70032762,
+            63725699,
+            64359016,
+            69091851,
+            64873900,
+            65366716,
+            66120969,
+            67794679
+          ],
+          "metric_samples": {
+            "per_call_ns": [
+              3352925,
+              3262697,
+              3379600,
+              3484623,
+              3366416,
+              3394599,
+              3182604,
+              3049599,
+              3413197,
+              3671497,
+              3323723,
+              3297231,
+              3501638,
+              3186284,
+              3217950,
+              3454592,
+              3243695,
+              3268335,
+              3306048,
+              3389733
+            ]
+          },
+          "args": [
+            "200",
+            "20"
+          ],
+          "invocations": 20,
+          "command_adapter": "cl_sv_node_driver",
+          "timing_source": "host_node_performance_now",
+          "rss_scope": "not_recorded"
+        }
+      }
+    }
+  }
+}

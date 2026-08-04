@@ -1,0 +1,23 @@
+# LaTeX build artifacts
+paper.aux
+paper.out
+paper.log
+paper.pdf
+missfont.log
+*.synctex.gz
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Cross-tool comparand venv (scripts/xtool_*.py); reproducible via:
+#   python -m venv --system-site-packages scripts/.xtool-venv
+scripts/.xtool-venv/
+
+# Benchmark probe scratch (reproducible; not a canonical result)
+jac/examples/interopbench/_probe_codespace.jac
+
+# Per-run measurement scratch (committed results live under results/ as JSON)
+results/bridges_results.json
+results/interop_audit.json
+results/xruntime_results.json

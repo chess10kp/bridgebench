@@ -1,0 +1,40 @@
+{
+ "schema_version": 1,
+ "kind": "cross_tool_rpc",
+ "captured_utc": "2026-08-01T12:04:11.274058+00:00",
+ "work": 5000,
+ "calls": 100,
+ "isolated_work": 1,
+ "reps": 3,
+ "provider_host": "3.75.142.32",
+ "loopback": false,
+ "two_box_mode": true,
+ "provider_port": 9000,
+ "minimal_port": null,
+ "jac_sv_url": null,
+ "reference_digest": "charge:67458122",
+ "machine_control": {
+  "governor": "powersave",
+  "turbo_disabled": "1"
+ },
+ "oracle_all_comparands_agree": true,
+ "note": "matched = per-call at real work; isolated = per-call at work=1 (framework dispatch + client marshalling). rtt = median TCP-connect to the provider (the wire term; ~tens of us on loopback, a real RTT when --provider-host is a second machine). jac_sv is the shipped path (jac start app server + sv import); fastapi_* are hand-written/generated-client comparands; minimal_http is the RPC-physics floor. Digest identity across all comparands is the oracle.",
+ "comparands": {
+  "fastapi_httpx": {
+   "matched": {
+    "per_call_ns": 134051436.57,
+    "digest": "charge:67458122"
+   },
+   "isolated": {
+    "per_call_ns": 127661698.34,
+    "digest": "charge:33155190"
+   },
+   "rtt": {
+    "median_ns": 121849522.0,
+    "min_ns": 115243461,
+    "max_ns": 192780538,
+    "n": 50
+   }
+  }
+ }
+}

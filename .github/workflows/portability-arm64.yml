@@ -1,0 +1,134 @@
+name: Portability re-capture (arm64)
+
+# Second-machine portability evidence with ZERO hardware to provision: runs the
+# paper's re-capture harness on GitHub's free arm64 hosted runner (ubuntu-24.04-arm,
+# the same runner the linux-aarch64 binary is built on in build-binaries.yml).
+#
+# SCOPE (read results/portability/README.md): the deliverable is that the
+# QUALITATIVE COST REGIME survives a different microarchitecture -- placement is
+# a tens-of-x tax, serialization a low-single-digit multiplier, cross-runtime
+# boundaries ~2 orders of magnitude, in the same ordering as x86. The exact
+# ratios do NOT reproduce closely and are not expected to: each divides
+# operations (arithmetic, allocation, syscall/IPC) that no uarch scales
+# uniformly (arm64 Neoverse observed: placement ~72x vs x86 ~42x, svc_split ~52x
+# vs 374x). That drift is itself the finding -- structural cost model,
+# uarch-dependent magnitudes. The wasm/native cell is a fourth, TARGET-DEPENDENT
+# family: the hosted arm64 release binary omits the wasm32 LLVM backend, so it
+# stays x86-only and is captured as absent here (the script's wasm leg is
+# non-fatal). A hosted runner is shared and virtualized -- absolutes are noise;
+# the harness accepts governor 'unknown' precisely so it can run here.
+#
+# REPS is raised to 40 (vs the canonical 20) to tame the extra jitter of a
+# shared runner; every output still carries raw per-invocation samples so the CV
+# is reconstructible. One run suffices: within-run CV is already <5% on the
+# jitter-sensitive cells, so the x86<->arm64 gap is systematic, not sampling
+# noise -- repeating the job would only pin a number the paper does not need.
+#
+# CROSS-TOOL FFI LEG (added): the same job also rebuilds the tab:xtool comparand
+# matrix (ctypes / cffi / C-extension / pybind11 / PyO3) plus the Jac-native
+# anchors on this arm64 C-ABI runner, so the compiler-generated-vs-hand-written
+# FFI verdict is no longer x86-only -- the exact cross-machine closure the
+# Conclusion names as future work. xtool_ffi.py self-guards absent toolchains
+# (skipped-with-reason), so the leg yields a partial matrix rather than failing,
+# and its JSON rides the same artifact upload.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly drift check (Mondays 06:00 UTC). Cheap, keeps the arm64 point fresh.
+    - cron: '0 6 * * 1'
+  # Fork-friendly trigger: the fork's default branch is main, so workflow_dispatch
+  # is not dispatchable for a workflow that lives only on interop-bench. A path-
+  # scoped push trigger runs the re-capture whenever the harness itself changes
+  # (and on the commit that first adds this file), without rebuilding jac on every
+  # unrelated push to the branch.
+  push:
+    branches: [interop-bench]
+    paths:
+      - '.github/workflows/portability-arm64.yml'
+      - 'scripts/portability_recapture.sh'
+      - 'scripts/sweep_controlled.py'
+      - 'scripts/payload_sweep_controlled.py'
+      - 'scripts/xtool_ffi.py'
+
+permissions:
+  contents: read
+
+# Only one arm64 re-capture in flight per ref; a newer push cancels a stale build.
+concurrency:
+  group: portability-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recapture:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      # Builds (or restores) the native jac binary for this runner's arch.
+      - name: Set up jac (arm64 binary)
+        uses: ./.github/actions/setup-jac
+
+      - name: Warm compiler cache
+        run: jac --version
+
+      # node is needed for the wasm/cross-runtime legs.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Record runner conditions (absolutes are disclaimed)
+        run: |
+          echo "arch: $(uname -m)"
+          echo "governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo unknown)"
+          nproc && node --version
+
+      - name: Portability re-capture (ratios, elevated reps)
+        # JOBS=4 == the runner's cores: each measurement mostly owns a core, so
+        # the tiny, jitter-sensitive cells are not preempted mid-timing the way the
+        # 8-way default (oversubscribed on 4 cores) starved them. The bounded
+        # re-measure in sweep_controlled.py backstops any residual drop. REPS=40
+        # still absorbs the shared-clock jitter.
+        run: REPS=40 XRUN_INV=20 JOBS=4 scripts/portability_recapture.sh ci-arm64-neoverse
+
+      # Cross-tool FFI comparands on arm64 (closes the verdict cross-machine).
+      # The conclusion names exactly this: rebuild the pybind11 / PyO3 / ctypes /
+      # cffi / C-extension comparands on an arm64 C-ABI runner so the
+      # compiler-generated-vs-hand-written FFI verdict (tab:xtool) is no longer
+      # x86-only. The producer self-guards: any absent toolchain (no cargo, no
+      # pybind11) is recorded as skipped with a reason, never silently dropped,
+      # so the step yields a partial matrix rather than failing. if:always() runs
+      # it independently of the re-capture leg above.
+      - name: Install cross-tool FFI toolchains (pybind11, cffi; cargo is preinstalled)
+        if: always()
+        run: |
+          python3 -m pip install --user --upgrade pybind11 cffi
+          echo "cargo: $(command -v cargo || echo absent)"
+          echo "g++: $(command -v g++ || echo absent), ar: $(command -v ar || echo absent)"
+
+      - name: Cross-tool FFI matrix (arm64 comparands + Jac-native anchors)
+        if: always()
+        run: |
+          mkdir -p results/portability/ci-arm64-neoverse
+          python3 scripts/xtool_ffi.py --reps 5 --jac-na \
+            --out results/portability/ci-arm64-neoverse/xtool_ffi.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("results/portability/ci-arm64-neoverse/xtool_ffi.json"))
+          sk = d.get("skipped_toolchains", {})
+          print("arm64 cross-tool FFI captured; skipped:", sk or "none")
+          PY
+
+      # Always upload whatever captured. The placement (sweep) and payload legs
+      # run and write their JSON BEFORE the cross-runtime leg, so even a late
+      # failure must not discard them. The wasm leg is already non-fatal in the
+      # script; if:always() backstops any other unexpected late error. The
+      # cross-tool FFI JSON lands in the same dir and rides the same upload.
+      - name: Upload re-capture bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portability-ci-arm64-neoverse
+          path: results/portability/ci-arm64-neoverse/
+          if-no-files-found: warn

@@ -1,0 +1,167 @@
+{
+  "schema_version": 2,
+  "suite": "interopbench",
+  "family": "cross_runtime",
+  "provenance": {
+    "captured_utc": "2026-07-29T20:05:53.283588+00:00",
+    "host": "zaitop",
+    "platform": "Linux-6.18.39-1-lts-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "processor": "",
+    "cpu_count": 16,
+    "python": "CPython 3.14.6",
+    "executable": "/home/jac/.local/bin/jac"
+  },
+  "cells": {
+    "xop_littlex_feed": {
+      "scenario": "littleX load_feed (fan-in followees + filter + recency sort) over loopback sv-to-sv RPC vs in-process, swept by followee count",
+      "source": "kernels/xop_littlex_feed",
+      "reference": "direct",
+      "size_set": "f10",
+      "oracle": {
+        "variants": [
+          "direct",
+          "rpc"
+        ],
+        "canonical_digest": "feed:965220",
+        "identical": true
+      },
+      "variants": {
+        "direct": {
+          "samples": 20,
+          "median_ns": 1506809,
+          "min_ns": 1455453,
+          "max_ns": 1557365,
+          "stdev_ns": 28408,
+          "iqr_ns": 44867,
+          "canonical_digest": "feed:965220",
+          "digest": "9114d9a5ef53ab93",
+          "metrics": {
+            "per_call_ns": 75340
+          },
+          "samples_ns": [
+            1517079,
+            1491356,
+            1493473,
+            1482828,
+            1557365,
+            1455453,
+            1525375,
+            1554656,
+            1502501,
+            1486419,
+            1472644,
+            1549014,
+            1484937,
+            1501313,
+            1511908,
+            1478892,
+            1511117,
+            1534809,
+            1531775,
+            1525186
+          ],
+          "metric_samples": {
+            "per_call_ns": [
+              75853,
+              74567,
+              74673,
+              74141,
+              77868,
+              72772,
+              76268,
+              77732,
+              75125,
+              74320,
+              73632,
+              77450,
+              74246,
+              75065,
+              75595,
+              73944,
+              75555,
+              76740,
+              76588,
+              76259
+            ]
+          },
+          "args": [
+            "10",
+            "20"
+          ],
+          "invocations": 20,
+          "command_adapter": "sv_microservice_driver",
+          "timing_source": "kernel_perf_counter_ns",
+          "rss_scope": "not_recorded"
+        },
+        "rpc": {
+          "samples": 20,
+          "median_ns": 277841794,
+          "min_ns": 262593318,
+          "max_ns": 307048932,
+          "stdev_ns": 10192123,
+          "iqr_ns": 11569664,
+          "canonical_digest": "feed:965220",
+          "digest": "9114d9a5ef53ab93",
+          "metrics": {
+            "per_call_ns": 13892089
+          },
+          "samples_ns": [
+            262593318,
+            279857147,
+            281587638,
+            284533922,
+            287254569,
+            281272249,
+            276154570,
+            284336906,
+            290017404,
+            279529019,
+            266284028,
+            272712779,
+            266136231,
+            307048932,
+            266699453,
+            274212386,
+            284263233,
+            272965001,
+            274971994,
+            272856957
+          ],
+          "metric_samples": {
+            "per_call_ns": [
+              13129665,
+              13992857,
+              14079381,
+              14226696,
+              14362728,
+              14063612,
+              13807728,
+              14216845,
+              14500870,
+              13976450,
+              13314201,
+              13635638,
+              13306811,
+              15352446,
+              13334972,
+              13710619,
+              14213161,
+              13648250,
+              13748599,
+              13642847
+            ]
+          },
+          "args": [
+            "10",
+            "20"
+          ],
+          "invocations": 20,
+          "command_adapter": "sv_microservice_driver",
+          "timing_source": "kernel_perf_counter_ns",
+          "rss_scope": "not_recorded"
+        }
+      }
+    }
+  }
+}
