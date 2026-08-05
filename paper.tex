@@ -15,6 +15,7 @@
 
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\um}{\ensuremath{\times}}
+\newcommand{\revisit}[1]{\textbf{[\textsc{revisit}: #1]}}
 
 \begin{document}
 
@@ -643,23 +644,25 @@ Table~\ref{tab:xtool} reports two measurements per toolchain. The \emph{matched}
 column is per-foreign-call cost under the kernel's exact loop
 (\code{int(sqrt(float(i*i)))}, warmed, digest-verified); the \emph{isolated}
 column strips the loop by differencing a tight call loop against an empty one,
-leaving the boundary alone. The gap between the two columns is what matters. In
-the matched column Jac-native FFI (3.0\,ns) is $\approx$50$\times$ cheaper than a
-pybind11 wrapper (154\,ns) or a raw \code{METH\_O} C extension (131\,ns) and
-$\approx$260$\times$ cheaper than \code{ctypes} (779\,ns). But those matched
-figures are dominated by \emph{CPython interpreter dispatch and per-call boxing,
-not the binding mechanism}: the pure-Python no-FFI reference over the same loop
-already costs $\approx$196\,ns, more than the C extension's matched
-131\,ns. Isolating the call itself changes the picture. The
-Python$\rightarrow$C boundary is $\approx$23\,ns for a raw
-\code{METH\_O} C extension, $\approx$47\,ns for pybind11, and $\approx$61\,ns for
-PyO3: a 23--61\,ns band across hand-written and generated binding
-layers. Jac-native FFI runs the whole iteration (loop, call, and arithmetic
-together) in $\approx$3\,ns, and \code{ctypes} sits an order of magnitude above
-the band at $\approx$359\,ns. So Jac's advantage over the best CPython-native
-bindings (its whole-iteration native crossing against their isolated
-boundary) is roughly an order of magnitude; only \code{ctypes} reaches the
-100$\times$-class ratio. Part of even the 23\,ns
+leaving the boundary alone. The gap between the two columns is what separates a real result from an
+artifact. In the matched column Jac-native FFI (3.0\,ns) undercuts \code{ctypes}
+(779\,ns) by $\approx$260$\times$, but that ratio measures the CPython
+interpreter, not the binding: it compares compiled native code against
+interpreted per-call dispatch. The pure-Python no-FFI reference over the same
+loop already costs $\approx$196\,ns, \emph{more} than the C extension's entire
+matched 131\,ns, so most of the 260$\times$ is interpreter tax every
+Python-level FFI pays and no binding generator can remove. Isolating the boundary
+gives the like-for-like comparison. Among \emph{compiled} bindings the
+Python$\rightarrow$C crossing is $\approx$23\,ns (raw \code{METH\_O}),
+$\approx$47\,ns (pybind11), and $\approx$61\,ns (PyO3): a tight 23--61\,ns band
+across hand-written and generated layers. This is the comparand for Jac's
+\emph{native} path, compiled code calling C, and against it Jac-native FFI's
+$\approx$3\,ns whole-iteration crossing (loop, call, and arithmetic together)
+sits roughly an order of magnitude below the best compiled boundary. The
+descriptor-driven tools, \code{cffi} ($\approx$182\,ns) and \code{ctypes}
+($\approx$359\,ns isolated), sit a full order of magnitude above that band; they
+are the comparand for an \emph{interpreted} (\textsc{sv}) caller, and only
+against them does the ratio reach the 100$\times$ class. Part of even the 23\,ns
 raw-extension floor is \code{PyFloat} boxing and refcounting that any CPython
 extension must pay: runtime tax, not binding-generator overhead. Every variant
 reconstructs the byte-identical digest \code{sqrt:2001000}, so here the oracle is
@@ -1327,6 +1330,24 @@ costs the $\approx$3.6\,\textmu s intercept and saves $\approx$208\,ns/iter (213
 minus 5), so crossing into native pays for itself above about 17 iterations of
 callee work per call. Below that, stay in \textsc{sv}; above it, cross. The
 threshold is computable at compile time from the call's static work estimate.
+This break-even is an \emph{internal} placement quantity: it weighs running the
+callee in \textsc{sv} against running it in \textsc{na}, both reached from the
+same interpreted caller. It is \emph{not} a crossing advantage over a foreign
+call into compiled code, and must not be read as one. The $\approx$3.6\,\textmu s
+toll to enter \textsc{na} is in fact \emph{larger} than the $\approx$0.36\,\textmu
+s isolated cost of a \code{ctypes} call to C (Table~\ref{tab:xtool}), and a
+\code{ctypes} callee runs at C speed just as an \textsc{na} callee runs at native
+speed --- so an interpreted caller reaching fast code through \code{ctypes} and
+through \textsc{sv}$\rightarrow$\textsc{na} are peers, with \code{ctypes} the
+cheaper toll. The 42$\times$ slope is a Jac-internal placement figure and carries
+no speedup claim against Python's FFI.
+\revisit{the suite has no \textsc{sv}-tier FFI comparand --- an interpreted-Jac
+caller crossing to C --- placed beside \code{ctypes}, so the
+\textsc{sv}-tier$\leftrightarrow$\code{ctypes} toll relationship is argued here,
+not measured. Add an \code{sv\_ffi} row to Table~\ref{tab:xtool} (same
+\code{sqrt}, same digest) so the crossing tolls sit in one frame and the
+\textsc{sv}$\rightarrow$\textsc{na} vs.\ \code{ctypes} claim rests on a number,
+not prose.}
 
 \emph{(ii) The $\mu$s-vs-ns gap sets a batching threshold.} A loopback RPC costs
 about $10^{7}$\,ns per call while an in-process dispatch costs
