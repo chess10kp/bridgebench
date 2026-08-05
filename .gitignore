@@ -1,8 +1,7 @@
-# LaTeX build artifacts
+# LaTeX build intermediates (rebuildable; the compiled PDF is tracked)
 paper.aux
 paper.out
 paper.log
-paper.pdf
 missfont.log
 *.synctex.gz
 

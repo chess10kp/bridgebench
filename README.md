@@ -33,10 +33,12 @@ scripts address them by those exact paths:
 ## Prerequisites
 
 The kernels are `.jac` programs, so the suite needs the **Jac compiler/runtime
-installed** (it is *not* included here):
+installed** (it is *not* included here). Jac ships as a self-contained native
+binary — no system Python, pip, Node, or C toolchain required to install it:
 
 ```bash
-pip install jaclang          # provides the `jac` and `jaclang` commands
+curl -fsSL https://raw.githubusercontent.com/jaseci-labs/jaseci/main/scripts/install.sh | bash
+jac install                 # first run: pulls the bundled python + npm deps
 ```
 
 Per-cell extras (only for the cells that need them):
